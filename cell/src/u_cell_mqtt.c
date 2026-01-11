@@ -24,6 +24,10 @@
  * @brief Implementation of the u-blox MQTT client API for cellular.
  */
 
+// Performance optimization: Disable AT "poke" during publish wait
+// This reduces overhead when UART power saving is not used
+#define U_CELL_MQTT_POKE_DURING_PUBLISH_DISABLE
+
 #ifdef U_CFG_OVERRIDE
 # include "u_cfg_override.h" // For a customer's configuration override
 #endif
@@ -1675,7 +1679,7 @@ static int32_t publish(const uCellPrivateInstance_t *pInstance,
                                                    U_MQTT_CLIENT_RESPONSE_WAIT_SECONDS) * 1000);
                     if (uAtClientWaitCharacter(atHandle, '>') == 0) {
                         // Wait for it...
-                        uPortTaskBlock(50);
+                        uPortTaskBlock(20);  // Reduced from 50ms for faster throughput
                         // Write the binary message
                         messageWritten = (uAtClientWriteBytes(atHandle,
                                                               pMessage,
@@ -1720,7 +1724,7 @@ static int32_t publish(const uCellPrivateInstance_t *pInstance,
                                                        U_MQTT_CLIENT_RESPONSE_WAIT_SECONDS) &&
                                ((pContext->pKeepGoingCallback == NULL) ||
                                 pContext->pKeepGoingCallback())) {
-                            uPortTaskBlock(1000);
+                            uPortTaskBlock(20);  // Reduced from 1000ms for faster URC polling
 #ifndef U_CELL_MQTT_POKE_DURING_PUBLISH_DISABLE
                             // When UART power saving is switched on some
                             // modules (e.g. SARA-R422) can sometimes
