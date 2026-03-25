@@ -918,8 +918,10 @@ static int32_t setRatRx(uCellPrivateInstance_t *pInstance,
     uAtClientHandle_t atHandle = pInstance->atHandle;
     int32_t cFunMode = -1;
 
-    if (U_CELL_PRIVATE_MODULE_IS_R5(pInstance->pModule->moduleType)) {
-        // For SARA-R5 the module has to be in state AT+CFUN=0
+    if (U_CELL_PRIVATE_MODULE_IS_R5(pInstance->pModule->moduleType) ||
+        U_CELL_PRIVATE_MODULE_IS_R4(pInstance->pModule->moduleType)) {
+        // SARA-R5 and SARA-R4/LEXI-R4 require AT+CFUN=0 before
+        // changing the RAT selection (AT commands manual section 7.6.1).
         cFunMode = uCellPrivateCFunGet(pInstance);
         if (cFunMode != 0) {
             uCellPrivateCFunMode(pInstance, 0);
@@ -981,8 +983,10 @@ static int32_t setRatRankRx(uCellPrivateInstance_t *pInstance,
         }
     }
 
-    if (U_CELL_PRIVATE_MODULE_IS_R5(pInstance->pModule->moduleType)) {
-        // For SARA-R5 the module has to be in state AT+CFUN=0
+    if (U_CELL_PRIVATE_MODULE_IS_R5(pInstance->pModule->moduleType) ||
+        U_CELL_PRIVATE_MODULE_IS_R4(pInstance->pModule->moduleType)) {
+        // SARA-R5 and SARA-R4/LEXI-R4 require AT+CFUN=0 before
+        // changing the RAT selection (AT commands manual section 7.6.1).
         cFunMode = uCellPrivateCFunGet(pInstance);
         if (cFunMode != 0) {
             uCellPrivateCFunMode(pInstance, 0);
